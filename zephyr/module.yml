@@ -1,0 +1,5 @@
+name: op36-ruen
+build:
+  cmake: zephyr
+  settings:
+    dts_root: .
