@@ -63,6 +63,42 @@
             label = "TO_RU";
         };
 
+        // Only a bare apostrophe needs EN. Check modifiers inside the FIFO
+        // so a queued Shift press or release is applied before the decision.
+        apos_enter: apos_enter {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&to_en>, <&none>;
+            mods = <0xff>;
+            keep-mods = <0xff>;
+        };
+
+        apos_leave: apos_leave {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&to_ru>, <&none>;
+            mods = <0xff>;
+            keep-mods = <0xff>;
+        };
+
+        // Preserve the physical key for shortcuts, including Ctrl+Shift+'
+        // where substituting Shift+2 would trigger the Windows RU shortcut.
+        apos_key: apos_key {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&apos_text>, <&direct_kp APOS>;
+            mods = <(MOD_LCTL | MOD_RCTL | MOD_LALT | MOD_RALT | MOD_LGUI | MOD_RGUI)>;
+            keep-mods = <0xff>;
+        };
+
+        apos_text: apos_text {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&direct_kp APOS>, <&direct_kp RU_DQT>;
+            mods = <(MOD_LSFT | MOD_RSFT)>;
+            keep-mods = <0xff>;
+        };
+
         hml: home_row_mod_left {
             compatible = "zmk,behavior-hold-tap";
             #binding-cells = <2>;
@@ -221,6 +257,14 @@
             tap-ms = <30>;
         };
 
+        ru_apos: ru_apos {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings = <&apos_enter &macro_tap_time 12 &apos_key &macro_tap_time 30 &apos_leave>;
+            wait-ms = <5>;
+            tap-ms = <30>;
+        };
+
         // Complete the round trip on press. The user can change the base
         // layer before releasing this key, so release must never switch it.
         en: en {
@@ -289,11 +333,12 @@
 
         my_sym_ru {
             display-name = "R Symbols";
+            // Russian punctuation must not request a temporary Windows layout.
             bindings = <
-  &en TILDE        &en DLLR      &en LBKT      &kp RU_LPAR  &kp RU_FSLH                     &kp BSLH  &en LBRC  &en LESS_THAN  &en AMPS   &en BACKSPACE
-  &en APOS         &kp RU_MINUS  &kp RU_QMARK  &en COMMA    &kp RU_COLON                    &en SEMI  &en DOT   &kp EXCL       &kp UNDER  &en DQT
-  &kp RU_ASTERISK  &kp RU_PLUS   &en RBKT      &kp RU_RPAR  &en HASH                        &en AT    &en RBRC  &en GT         &kp EQUAL  &kp DEL
-                                               &trans       &mo 5         &trans    &trans  &none     &trans
+  &en TILDE        &en DLLR      &en LBKT      &kp RU_LPAR   &kp RU_FSLH                     &kp BSLH     &en LBRC    &en LESS_THAN  &en AMPS   &kp BACKSPACE
+  &ru_apos         &kp RU_MINUS  &kp RU_QMARK  &kp RU_COMMA  &kp RU_COLON                    &kp RU_SEMI  &kp RU_DOT  &kp EXCL       &kp UNDER  &kp RU_DQT
+  &kp RU_ASTERISK  &kp RU_PLUS   &en RBKT      &kp RU_RPAR   &en HASH                        &en AT       &en RBRC    &en GT         &kp EQUAL  &kp DEL
+                                               &trans        &mo 5         &trans    &trans  &none        &trans
             >;
         };
 
